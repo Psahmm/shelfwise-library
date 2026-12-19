@@ -1,0 +1,150 @@
+
+{% extends "base.html" %}
+
+{% block title %}Loans{% endblock %}
+
+{% block content %}
+
+<div class="page-head">
+  <h1>Loans</h1>
+  <a class="btn" href="{{ url_for('loans.borrow') }}">+ Borrow a book</a>
+</div>
+
+<!-- LOAN FILTERS -->
+
+<div class="loan-tabs">
+
+  <a href="{{ url_for('loans.list_loans', show='all') }}"
+     class="{{ 'active' if show == 'all' }}">
+    All
+    <span>{{ counts.all }}</span>
+  </a>
+
+  <a href="{{ url_for('loans.list_loans', show='not_yet_due') }}"
+     class="{{ 'active' if show == 'not_yet_due' }}">
+    Not Yet Due
+    <span>{{ counts.not_yet_due }}</span>
+  </a>
+
+  <a href="{{ url_for('loans.list_loans', show='due_soon') }}"
+     class="{{ 'active' if show == 'due_soon' }}">
+    Due Soon
+    <span>{{ counts.due_soon }}</span>
+  </a>
+
+  <a href="{{ url_for('loans.list_loans', show='due_today') }}"
+     class="{{ 'active' if show == 'due_today' }}">
+    Due Today
+    <span>{{ counts.due_today }}</span>
+  </a>
+
+  <a href="{{ url_for('loans.list_loans', show='overdue') }}"
+     class="{{ 'active' if show == 'overdue' }}">
+    Overdue
+    <span>{{ counts.overdue }}</span>
+  </a>
+
+  <a href="{{ url_for('loans.list_loans', show='completed') }}"
+     class="{{ 'active' if show == 'completed' }}">
+    Completed
+    <span>{{ counts.completed }}</span>
+  </a>
+
+</div>
+
+
+<!-- LOANS TABLE -->
+
+{% if loans %}
+
+<div class="table-wrapper">
+  <table>
+    <thead>
+      <tr>
+        <th>Book</th>
+        <th>Member</th>
+        <th>Borrowed Date</th>
+        <th>Due Date</th>
+        <th>Returned Date</th>
+        <th>Status</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for loan in loans %}
+      <tr>
+
+        <td><strong>{{ loan.book_title }}</strong></td>
+
+        <td>{{ loan.member_name }}</td>
+
+        <td>{{ loan.borrow_date.strftime('%b %d, %Y') }}</td>
+
+        <td>{{ loan.due_date.strftime('%b %d, %Y') }}</td>
+
+        <td>
+          {% if loan.return_date %}
+            {{ loan.return_date.strftime('%b %d, %Y') }}
+          {% else %}
+            —
+          {% endif %}
+        </td>
+
+        <td>
+          {% if loan.is_returned %}
+            <span class="tag tag-green">Completed</span>
+          {% elif loan.is_overdue %}
+            <span class="tag tag-red">Overdue</span>
+          {% elif loan.due_date == today %}
+            <span class="tag tag-orange">Due today</span>
+          {% elif (loan.due_date - today).days <= 3 %}
+            <span class="tag tag-blue">Due soon</span>
+          {% else %}
+            <span class="tag tag-green">Not yet due</span>
+          {% endif %}
+        </td>
+
+        <td class="actions">
+          {% if not loan.is_returned %}
+          <form method="post"
+                action="{{ url_for('loans.return_book', loan_id=loan.id) }}">
+            <button class="btn btn-small" type="submit">
+              Return
+            </button>
+          </form>
+          {% else %}
+            <span class="muted-text">Completed</span>
+          {% endif %}
+        </td>
+
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% else %}
+
+  {% if show == 'not_yet_due' %}
+    <p class="empty">There are no loans that are not yet due.</p>
+
+  {% elif show == 'due_soon' %}
+    <p class="empty">There are no books due within the next 1–3 days.</p>
+
+  {% elif show == 'due_today' %}
+    <p class="empty">There are no books due today.</p>
+
+  {% elif show == 'overdue' %}
+    <p class="empty">There are no overdue books. Great!</p>
+
+  {% elif show == 'completed' %}
+    <p class="empty">There are no completed transactions yet.</p>
+
+  {% else %}
+    <p class="empty">No loan records are available yet.</p>
+  {% endif %}
+
+{% endif %}
+
+{% endblock %}

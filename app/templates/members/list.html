@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Members{% endblock %}
+
+{% block content %}
+<div class="page-head">
+  <h1>Members</h1>
+  <a class="btn" href="{{ url_for('members.create_member') }}">
+    + Register member
+  </a>
+</div>
+
+<form class="search" method="get" action="{{ url_for('members.list_members') }}">
+  <input type="search"
+         name="q"
+         value="{{ q }}"
+         placeholder="Search by name, email, phone or member type">
+
+  <button class="btn btn-light" type="submit">Search</button>
+
+  {% if q %}
+    <a href="{{ url_for('members.list_members') }}">Clear</a>
+  {% endif %}
+</form>
+
+{% if members %}
+<table>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Phone</th>
+      <th>Type</th>
+      <th>Registered</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {% for m in members %}
+    <tr>
+      <td><strong>{{ m.full_name }}</strong></td>
+      <td>{{ m.email }}</td>
+      <td>{{ m.phone or '—' }}</td>
+
+      <td>
+        <span class="tag tag-blue">{{ m.member_type }}</span>
+      </td>
+
+      <td>
+        {{ m.created_at.strftime('%b %d, %Y') if m.created_at }}
+      </td>
+
+      <td class="actions">
+        <a href="{{ url_for('members.edit_member', member_id=m.id) }}">
+          Edit
+        </a>
+
+        <form method="post"
+              action="{{ url_for('members.delete_member', member_id=m.id) }}"
+              class="delete-form"
+              data-confirm-message="Are you sure you want to delete this member?">
+
+          <button class="btn btn-danger btn-small" type="submit">
+            Delete
+          </button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+{% else %}
+<p class="empty">
+  {% if q %}
+    No members match "{{ q }}".
+  {% else %}
+    No members yet. Register the first one.
+  {% endif %}
+</p>
+{% endif %}
+
+{% endblock %}

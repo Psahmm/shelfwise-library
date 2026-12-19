@@ -1,0 +1,285 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="page-head dashboard-page-head">
+  <h1>Dashboard</h1>
+  <a class="btn" href="{{ url_for('loans.borrow') }}">+ Borrow a book</a>
+</div>
+
+<!-- DASHBOARD STATISTICS -->
+
+<div class="stats dashboard-stats">
+  <a class="stat" href="{{ url_for('books.list_books') }}">
+    <span class="num">{{ stats.total_books }}</span>
+    <span class="label">Total Books</span>
+  </a>
+
+  <a class="stat" href="{{ url_for('members.list_members') }}">
+    <span class="num">{{ stats.total_members }}</span>
+    <span class="label">Total Members</span>
+  </a>
+
+  <a class="stat" href="{{ url_for('loans.list_loans') }}">
+    <span class="num">{{ stats.active_loans }}</span>
+    <span class="label">Active Loans</span>
+  </a>
+
+  <a class="stat stat-warn" href="{{ url_for('loans.list_loans', show='overdue') }}">
+    <span class="num">{{ stats.overdue_loans }}</span>
+    <span class="label">Overdue Books</span>
+  </a>
+</div>
+
+<!-- FIRST ROW: BOOK INVENTORY -->
+
+<div class="dashboard-grid dashboard-grid-three">
+
+  <!-- RECENTLY ADDED BOOKS -->
+
+  <section class="dashboard-section">
+    <div class="section-heading">
+      <h2>Recently Added Books</h2>
+      <a href="{{ url_for('books.list_books') }}">View all books</a>
+    </div>
+
+    {% if stats.recent_books %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Book Title</th>
+            <th>Author</th>
+            <th>Category</th>
+            <th>Available Copies</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for book in stats.recent_books %}
+          <tr>
+            <td>{{ book.title }}</td>
+            <td>{{ book.author }}</td>
+            <td>{{ book.category }}</td>
+            <td>
+              {% if book.available_copies == 0 %}
+                <span class="tag tag-red">0 available</span>
+              {% elif book.available_copies <= 5 %}
+                <span class="tag tag-orange">{{ book.available_copies }} available</span>
+              {% else %}
+                <span class="tag tag-green">{{ book.available_copies }} available</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="empty">No books have been added yet.</p>
+    {% endif %}
+  </section>
+
+  <!-- LOW STOCK BOOKS -->
+
+  <section class="dashboard-section">
+    <div class="section-heading">
+      <h2>Low Stock Books</h2>
+      <span class="tag tag-orange">{{ stats.low_stock_books|length }} titles</span>
+    </div>
+
+    {% if stats.low_stock_books %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Book Title</th>
+            <th>Author</th>
+            <th>Available Copies</th>
+            <th>Stock Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for book in stats.low_stock_books %}
+          <tr>
+            <td>{{ book.title }}</td>
+            <td>{{ book.author }}</td>
+            <td>{{ book.available_copies }}</td>
+            <td><span class="tag tag-orange">Low Stock</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="empty">There are no low-stock books.</p>
+    {% endif %}
+  </section>
+
+  <!-- OUT OF STOCK BOOKS -->
+
+  <section class="dashboard-section">
+    <div class="section-heading">
+      <h2>Out of Stock Books</h2>
+      <span class="tag tag-red">{{ stats.out_of_stock_books|length }} titles</span>
+    </div>
+
+    {% if stats.out_of_stock_books %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Book Title</th>
+            <th>Author</th>
+            <th>Available Copies</th>
+            <th>Stock Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for book in stats.out_of_stock_books %}
+          <tr>
+            <td>{{ book.title }}</td>
+            <td>{{ book.author }}</td>
+            <td>0</td>
+            <td><span class="tag tag-red">Out of Stock</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="empty">There are currently no out-of-stock books.</p>
+    {% endif %}
+  </section>
+
+</div>
+
+<!-- SECOND ROW: BORROWING ACTIVITY -->
+
+<div class="dashboard-grid dashboard-grid-two">
+
+  <!-- MOST BORROWED BOOKS -->
+
+  <section class="dashboard-section">
+    <div class="section-heading">
+      <h2>Most Borrowed Books</h2>
+      <a href="{{ url_for('loans.list_loans', show='all') }}">View loan history</a>
+    </div>
+
+    {% if stats.most_borrowed %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Book Title</th>
+            <th>Total Times Borrowed</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for book in stats.most_borrowed %}
+          <tr>
+            <td>{{ book.book_title }}</td>
+            <td>{{ book.borrow_count }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="empty">No borrowing records are available yet.</p>
+    {% endif %}
+  </section>
+
+  <!-- MOST ACTIVE MEMBERS -->
+
+  <section class="dashboard-section">
+    <div class="section-heading">
+      <h2>Most Active Members</h2>
+      <a href="{{ url_for('members.list_members') }}">View all members</a>
+    </div>
+
+    {% if stats.most_active_members %}
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Member Name</th>
+            <th>Total Books Borrowed</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for member in stats.most_active_members %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ member.member_name }}</td>
+            <td>{{ member.borrow_count }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="empty">No member borrowing records are available yet.</p>
+    {% endif %}
+  </section>
+
+</div>
+
+<!-- THIRD ROW: RECENT TRANSACTIONS -->
+
+<section class="dashboard-section dashboard-transactions">
+  <div class="section-heading">
+    <h2>Recent Transactions</h2>
+    <a href="{{ url_for('loans.list_loans', show='all') }}">View all transactions</a>
+  </div>
+
+  {% if stats.recent_transactions %}
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Book</th>
+          <th>Member</th>
+          <th>Transaction Date</th>
+          <th>Transaction</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for loan in stats.recent_transactions %}
+        <tr>
+          <td>{{ loan.book_title }}</td>
+          <td>{{ loan.member_name }}</td>
+          <td>
+            {% if loan.return_date %}
+              {{ loan.return_date.strftime('%b %d, %Y') }}
+            {% else %}
+              {{ loan.borrow_date.strftime('%b %d, %Y') }}
+            {% endif %}
+          </td>
+          <td>
+            {% if loan.return_date %}Returned{% else %}Borrowed{% endif %}
+          </td>
+          <td>
+            {% if loan.return_date %}
+              <span class="tag tag-green">Returned</span>
+            {% elif loan.is_overdue %}
+              <span class="tag tag-red">Overdue</span>
+            {% else %}
+              <span class="tag tag-blue">On loan</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="empty">No transactions have been recorded yet.</p>
+  {% endif %}
+</section>
+
+{% endblock %}
